@@ -15,13 +15,13 @@ tokenizer.decoder = decoders.ByteLevel()
 
 # 5. 训练器
 trainer = trainers.BpeTrainer(
-    vocab_size=5000,
+    vocab_size=8000,
     min_frequency=2,
     special_tokens=["[UNK]", "[PAD]", "[BOS]", "[EOS]"]
 )
 
 # 6. 用你的语料训练
-files = ["data/wiki_zh_10mb_clean2.txt"]
+files = ["data/lccc_zh_50mb_clean.txt"]
 tokenizer.train(files, trainer)
 
 # 7. 保存

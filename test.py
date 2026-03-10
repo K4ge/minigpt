@@ -7,7 +7,7 @@ device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("device:", device)
 
 # 读取文本
-with open("data/wiki_zh_10mb_clean2.txt", "r", encoding="utf-8") as f:
+with open("data/lccc_zh_50mb_clean.txt", "r", encoding="utf-8") as f:
     text = f.read()
 
 print("文本前200个字符：")
@@ -40,14 +40,14 @@ print("train_data.shape:", train_data.shape)
 print("val_data.shape:", val_data.shape)
 
 
-embed_dim = 128
-num_heads = 4
-n_layer = 4
+embed_dim = 384
+num_heads = 6
+n_layer = 6
 block_size = 256
 batch_size = 32
-temperature = 0.8
-dropout = 0.2
-top_k = 20
+temperature = 0.9
+dropout = 0.1
+top_k = 50
 class SelfAttention(nn.Module):
     def __init__(self, embed_dim, num_heads):
         super().__init__()
@@ -173,9 +173,9 @@ class GPT(nn.Module):
 # 初始化模型
 model = GPT(
     vocab_size=vocab_size,
-    embed_dim=256,
+    embed_dim=embed_dim,
     block_size=block_size,
-    n_layer=4,
+    n_layer=n_layer,
     num_heads=num_heads,
     dropout=dropout
 ).to(device)
@@ -202,7 +202,7 @@ x, y = get_batch("val")
 print("val x shape:", x.shape)
 print("val y shape:", y.shape)
 
-eval_iters = 20
+eval_iters = 50
 
 def estimate_loss():
     out = {}
@@ -226,8 +226,8 @@ def estimate_loss():
 losses = estimate_loss()
 print(losses)
 
-max_iters = 2000
-eval_interval = 200
+max_iters = 6000
+eval_interval = 300
 
 for step in range(max_iters):
 
@@ -249,7 +249,7 @@ start_ids = torch.tensor([encode(start_text)], dtype=torch.long, device=device)
 
 generated = model.generate(
     start_ids,
-    max_new_tokens=300,
+    max_new_tokens=1000,
     temperature=0.9,
     top_k=100
 )[0].cpu().tolist()

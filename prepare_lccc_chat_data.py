@@ -11,10 +11,11 @@ dataset = load_dataset(
     trust_remote_code=True
 )
 
-output_path = "data/lccc_zh_chat_50mb.txt"
 os.makedirs("data", exist_ok=True)
 
-size_limit = 150 * 1024 * 1024
+output_path = "data/lccc_zh_chat_80mb.txt"
+size_limit = 80 * 1024 * 1024  # 150MB
+
 current_size = 0
 sample_count = 0
 stop_flag = False
@@ -26,6 +27,7 @@ with open(output_path, "w", encoding="utf-8") as f:
 
         dialog = x["dialog"]
 
+        # 偶数轮当用户，奇数轮当助手
         for j in range(0, len(dialog) - 1, 2):
             user = dialog[j].strip().replace(" ", "")
             assistant = dialog[j + 1].strip().replace(" ", "")
@@ -33,6 +35,7 @@ with open(output_path, "w", encoding="utf-8") as f:
             if not user or not assistant:
                 continue
 
+            # 每条样本加 <EOS>
             text = f"用户：{user}\n助手：{assistant}<EOS>\n\n"
             b = text.encode("utf-8")
 
@@ -45,9 +48,12 @@ with open(output_path, "w", encoding="utf-8") as f:
             sample_count += 1
 
         if i % 1000 == 0:
-            print(f"dialogs: {i}, samples: {sample_count}, size: {current_size / 1024 / 1024:.6f} MB")
+            print(
+                f"dialogs: {i}, samples: {sample_count}, "
+                f"size: {current_size / 1024 / 1024:.2f} MB"
+            )
 
 print("finished!")
 print("output file:", output_path)
 print("total samples:", sample_count)
-print("final size: %.6f MB" % (current_size / 1024 / 1024))
+print("final size: %.2f MB" % (current_size / 1024 / 1024))

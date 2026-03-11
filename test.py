@@ -257,3 +257,5 @@ generated = model.generate(
 result = decode(generated)
 print("生成结果：")
 print(result)
+torch.save(model.state_dict(), "data/minigpt_model.pt")
+print("模型已保存到 data/minigpt_model.pt")

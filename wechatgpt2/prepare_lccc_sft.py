@@ -123,7 +123,7 @@ def build_samples_from_dialog(dialog):
         if not valid_answer(a):
             continue
 
-        sample = f"<user>{q}\n<assistant>{a}"
+        sample = f"用户：{q}\n助手：{a}"
         samples.append(sample)
 
     return samples
